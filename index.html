@@ -48,6 +48,19 @@ html,body{height:100%;overflow:hidden;background:#14061c;color:var(--tinta);font
 .eti{font-size:12px;letter-spacing:.24em;text-transform:uppercase;font-weight:900;color:var(--oro2);opacity:.9}
 .nombre{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:clamp(40px,12vw,58px);line-height:1;margin:6px 0 4px;background:linear-gradient(180deg,#fff6d8,#f6c75a 60%,#d6922a);-webkit-background-clip:text;background-clip:text;color:transparent;word-break:break-word}
 .fam{font-weight:800;opacity:.7;font-size:15px}
+.nombres{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:420px;margin:0 auto;max-height:40vh;max-height:40dvh;overflow-y:auto;padding:2px}
+.arriba.mini .titulo{font-size:min(10vw,6.5vh,46px);margin-top:8px}
+.arriba.mini br{display:none}
+.nom{appearance:none;-webkit-appearance:none;border:1px solid rgba(255,255,255,.18);background:rgba(34,10,44,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--tinta);font:inherit;font-weight:800;font-size:14.5px;padding:11px 4px;border-radius:13px;cursor:pointer;line-height:1.15}
+.nom:active{transform:scale(.96)}
+.nom.bloq{opacity:.38}
+.nom.bloq::after{content:" \1F512";font-size:11px}
+.confirma b{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:34px;color:var(--oro2);display:block;margin:2px 0 10px}
+.codigo{width:160px;margin:0 auto 12px;text-align:center;letter-spacing:.3em;font-size:22px}
+.aviso{font-weight:800;font-size:14px;min-height:20px;margin-top:10px;color:#ffd0a0;text-shadow:0 2px 10px rgba(10,2,16,.95)}
+.cambiar{appearance:none;border:0;background:none;color:var(--tinta);opacity:.65;font:inherit;font-weight:800;font-size:14px;padding:12px;cursor:pointer;text-decoration:underline}
+.micod{margin:-6px auto 16px;font-weight:800;font-size:13px;opacity:.75}
+.micod b{letter-spacing:.2em;color:var(--oro2);font-size:15px}
 .shh{margin:14px auto 18px;font-weight:800;font-size:14px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.06);display:inline-block}
 .tabs{display:flex;gap:6px;padding:5px;border-radius:16px;background:rgba(255,255,255,.07);margin-bottom:16px}
 .tabs button{flex:1;appearance:none;border:0;background:transparent;color:var(--tinta);font:inherit;font-weight:900;font-size:15px;padding:12px 8px;border-radius:12px;cursor:pointer;opacity:.7}
@@ -72,7 +85,10 @@ textarea.campo{min-height:84px;resize:vertical}
 @media (max-height:520px) and (orientation:landscape){
 .arriba{right:auto;width:34%;text-align:left;padding:calc(env(safe-area-inset-top) + 18px) 0 0 calc(env(safe-area-inset-left) + 22px)}
 .titulo{font-size:min(7vw,14vh,60px)}
-.subt{font-size:12px}
+.nombres{grid-template-columns:repeat(2,1fr);max-height:calc(100vh - 200px);max-height:calc(100dvh - 200px)}
+#elegir{top:62px;display:flex;flex-direction:column;justify-content:flex-end}
+#elegir .hola b{font-size:24px}
+#elegir .sub{margin:2px 0 8px auto}
 .abajo{left:auto;width:34%;padding:0 calc(env(safe-area-inset-right) + 22px) calc(env(safe-area-inset-bottom) + 18px) 0;text-align:right}
 .hola b{font-size:30px}
 .sub{margin:6px 0 14px auto;font-size:14px}
@@ -90,8 +106,7 @@ textarea.campo{min-height:84px;resize:vertical}
 
 <header id="top" class="arriba">
   <span class="chip">&#x2726; Navidad 2026 &#x2726;</span>
-  <h1 class="titulo">Amigo<br>Secreto</h1>
-  <p class="subt">Familias Segarra Viteri &#xB7; Terranova</p>
+  <h1 class="titulo">Amigo <br>Secreto</h1>
 </header>
 
 <button id="sonido" aria-label="Sonido"></button>
@@ -100,6 +115,23 @@ textarea.campo{min-height:84px;resize:vertical}
   <p class="hola">Hola, <b id="yo"></b></p>
   <p class="sub" id="introSub">Tu regalo te est&#xE1; esperando. &#xC1;brelo cuando est&#xE9;s solito, sin que nadie mire.</p>
   <button id="empezar" class="btn">Abrir mi regalo</button>
+  <button id="cambiar" class="cambiar">No soy yo</button>
+</section>
+
+<section id="elegir" class="abajo oculto">
+  <div id="lista">
+    <p class="hola"><b>&#xBF;Qui&#xE9;n eres?</b></p>
+    <p class="sub">Toca tu nombre para abrir tu regalo.</p>
+    <div class="nombres" id="nombres"></div>
+  </div>
+  <div id="confirma" class="confirma nada">
+    <p class="hola">&#xBF;Eres t&#xFA;?</p>
+    <b id="cNombre"></b>
+    <input id="cCodigo" class="campo codigo nada" inputmode="numeric" maxlength="4" placeholder="C&#xF3;digo">
+    <button id="cSi" class="btn">S&#xED;, soy yo</button>
+    <button id="cNo" class="cambiar">No, volver a la lista</button>
+  </div>
+  <p class="aviso" id="aviso"></p>
 </section>
 
 <section id="sin" class="abajo oculto">
@@ -114,8 +146,8 @@ textarea.campo{min-height:84px;resize:vertical}
   <div id="compacta">
     <p class="eti">Tu amigo secreto es</p>
     <h2 id="ami" class="nombre"></h2>
-    <p id="fam" class="fam"></p>
     <p class="shh">&#x1F92B; Es secreto: no se lo cuentes a nadie</p>
+    <p class="micod nada" id="micod">Tu c&#xF3;digo por si entras desde otro celular: <b></b></p>
     <button class="btn" id="verSu">&#x1F381; Ver su lista de deseos</button>
     <button class="btn sec" id="verMia">&#x270D;&#xFE0F; Escribir mi lista de deseos</button>
   </div>
@@ -149,6 +181,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const DATOS = {"b350413de2230c8cc2b94db4":["fpUXiUOVwRpNiupQ","hVZzNpcyCx9ovFEO3s5eWKD4UPjn1QZNMMcOsk0fXbjInDM0Dpltn2z2ujogG8NlbgIhpctoANZZa2s34s-VBNRcdftI0eVehNM4-H9N9z57hg"],"9d7e6fa49f2695e5f8d86f2e":["GC-BxiFDE60p_Woh","XdwawnhZT_SRAVD4oOdFIqwSzyO47_WfAp2n7yl5gUZ5UeeBGOUKTUoeAe0DGaWqPAkUg1Pwy_FzbdyCgFgWxNe380FlRiTe7aVZXQ"],"1bf0c8ce278ce80ca185338c":["7k29AFErC1E-xYMY","IOB9I8maJKHLc8N6EkhjzDAbIdzzAUXDdbHfmhq4oCZEaDQoqydPbhK3_RXSjIB6Bsfi481zvVNDy7B-b6fYwsRlzIeysBAIZD4"],"972de62f7c847f67040097c6":["PkLVkbO8yH4yb8cF","BV6meP8JmDyvagiMa3mxsBhedgk66VIuF0fVFTUnAitHQNG7wJp9URwN7uU-kYeNL2DjQaFmHYr83iqz_BC31tcc-BhcZBBfoEIY30m1"],"ab083b1796f1d6ec8a2f81be":["f2tnMw5xcfI1DXrI","ejMG9lCxy288O0zA_6SYUfHmLNB5O2PD3JRuVmXrGWRjB6Ir9yhvdnPhUBZn8WhU-pv_2RQZul5PDnou4Vj1xZRThc2Cjxk5"],"3c1f51b55ba4ebac84aa44b2":["NQ4RDoJo1tthOgGW","hKLG1x4Rhl33DRfqiCRtOmpYaTL015Fxgnh-NTmcGPmK5edopLt2lZ-6Ko5x6XjrCTBF5Rgwqy84Scxu4f9pg8TRNOF-4YXcFNdpYA"],"6462227a2088b302715c8756":["Hf73PtqlTLxs6cnW","ZGoRHi2XbT3tvBe1-IMXgSu_efI6qUZlavBH4hQ5SjbnwSSNcNfrAZolUfNIayE4ligNHzhd54jCnex2q6M2ka6ZO2i2ioI"],"fabe3aa7e08e1e80b56863c7":["dkesqYIoqUcKdlRQ","knmdwMygTMwlwMtBdoWMjBK1-VxCxCkOh00SZPWRRMCW3Jbn1Ia8wuR1icXKrIIEdpASbFxmuLEDW1lr4CrKAFdUZn61XkK6Hg"],"7e27e07bcfa31dcffbec21af":["w3hYoGx7BEFPv817","HK-MEHzKPzal3P5pRpQ0AhMYA7hGP98HxF1xBLOpECn5JhDFAtQSmhyw0svf_EK74GEVDAgErldcY2O3mF6AWKhTUUc5ERVeNPspqAP61Xd-Y6hF9A"],"057561a3cf56a64f00ccda98":["WVsECd3cl2UgIPbE","p52w6Km2nvrFRg_kmJLhSRvowZ_0KCqq354bcfNZTxY3GldDsJMNaL8XmTsZGA_ED5QEmk4ic4N5PBe7VivEqosfd64ko5wvOg"],"7e4a236f112bb0f7e1cfacd7":["20nHhWZoT5h3jlxp","0dtPSDJmcr9lzKGctyy9avpfNVoHFnveV3woeFc9DJw644GRLiGEtYAsOuKevO54eF41B6l0b0QYi3Ai6LcX36d8Zb8J_dxGmDRMww"],"7ee5a5e225f98db0947ab03e":["zq-e5aucbp5_ECAW","LtEWUwdrKIRk-Af5A6j98k9J1oHOtHZRLe_GP_bO69lUXA88BgkwaOZ24GRb9RinRLvpeUkomHhqE4_1tjPsNCIzqZzxpvB976kkvbRf"],"a8185d0af1c60a9dde45743d":["2JHUDf3CqEp2D0Q4","SkAuyAzRT-2XBHLYJrrskcwoyBLyaejN3hhqGqMEghwvSgfMW_daTKA0gnUN1lBGUh9mV2x92WMfnqy2gmMBp1rG-T5dNeW8V0RmeudVWg"],"9ec7a65ab7ff851de22b9c61":["CCDdwEDy5ZXiKVQJ","mkxGm5ZTTOz3Za_ueS7S2rRjeSvDGMotV4uiMgAvetbalTgSw7dGiG57rib72yaNulRdyW5XzVsYG8D33kgDUIAGgZg3voTZZHufamtXi0CtAw"],"3316879f5b1c8f2bbed76271":["_QYeJn3N0ehYNqCE","hT5gNLL1kPTEw6mQdSRnFaPeM148lqehlVVWzKdE3U5omgvbjkGv5W5caDxJs_PX-4ZnBQUO1mKY9WHHY3geM46Q8RJbd9fzQv9ZM6hjog"],"6b4955a4bd3188008683ba20":["PpSZPBnBMwNhpUm0","ynjhu92BoewvzfkBZBxSUursGnbxQ5OTSaQHSw56S9gMM0WHhvonNDeygqvwvNbSyAtxXvPzlJGzZStljIenEJ6QBKTRMosINXPu7ts"],"daa550a75133ce33c3be1db4":["UjkiGsuz5zK6ryh6","W9r1mMdX3M8uoPHeyI_We_a4nW1efkCNCw7njmiKljxR1TUCWkxxtSr0AADXA_I9wXSqHp72J5tceKTMJiMA_m_PPti9k8GLNg"]};
+const NOMBRES = ["Ambar", "Amy", "Ana", "Anal\u{ED}a", "Darsell", "Don Eduardo", "Elsy", "Francisco", "Gardenia", "Isabella", "Isis", "Ismael", "Jorge", "Josu\u{E9}", "Mathias", "Sof\u{ED}a", "Thiago"];
 const API = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? 'http://localhost:8790' : 'https://amigo-secreto-deseos.pachuco19999.workers.dev';
 const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -157,7 +190,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const b64d = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 async function leerEnlace() {
-  const k = new URLSearchParams(location.hash.slice(1)).get('k');
+  const kh = new URLSearchParams(location.hash.slice(1)).get('k');
+  return abrirLlave(kh || localStorage.getItem('as26_k'), !!kh);
+}
+async function abrirLlave(k, deEnlace) {
   if (!k) return { estado: 'sin' };
   try {
     const h = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(k)));
@@ -165,7 +201,7 @@ async function leerEnlace() {
     if (!d) return { estado: 'mal' };
     const llave = await crypto.subtle.importKey('raw', b64d(k), 'AES-GCM', false, ['decrypt']);
     const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(d[0]) }, llave, b64d(d[1]));
-    return { estado: 'ok', k, id: h.slice(0, 24), ...JSON.parse(new TextDecoder().decode(pt)) };
+    return { estado: 'ok', k, deEnlace, id: h.slice(0, 24), ...JSON.parse(new TextDecoder().decode(pt)) };
   } catch (e) { return { estado: 'mal' }; }
 }
 
@@ -276,7 +312,7 @@ function tarjetaTex(nombre, familia) {
     g.fillStyle = '#a3112f'; g.fillText(nombre, w / 2, 330);
     g.strokeStyle = '#c38a22'; g.lineWidth = 3; g.beginPath(); g.moveTo(330, 455); g.lineTo(480, 455); g.moveTo(544, 455); g.lineTo(694, 455); g.stroke();
     estrella2D(g, w / 2, 455, 18, 8, '#c38a22');
-    g.fillStyle = '#7a4b14'; g.font = '800 34px Nunito, sans-serif'; g.fillText('Familia ' + familia, w / 2, 530);
+    g.fillStyle = '#7a4b14'; g.font = '800 34px Nunito, sans-serif'; g.fillText('Navidad 2026', w / 2, 530);
   });
 }
 
@@ -425,10 +461,10 @@ function encuadre() {
   const tv = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
   // hueco libre entre el titulo y el bloque de abajo
   const lado = matchMedia('(max-height:520px) and (orientation:landscape)').matches;
-  const bloque = (YO && YO.estado === 'ok') ? $('#intro') : $('#sin');
+  const bloque = (YO && YO.estado === 'ok') ? $('#intro') : (!$('#elegir').classList.contains('oculto') ? $('#elegir') : $('#sin'));
   const arriba = lado ? 10 : $('#top').getBoundingClientRect().bottom + 8;
   const abajo = lado ? h - 10 : h - bloque.offsetHeight - 8;
-  const hueco = Math.max(abajo - arriba, h * .28);
+  const hueco = Math.max(abajo - arriba, h * .17);
   let d = Math.max((4.6 / 2) / Math.tan(hf / 2), (3.1 * h) / (2 * tv * hueco * .92), 7);
   if (lado) d = Math.max(d, 3.2 / (.9 * Math.tan(hf / 2)), 4.6 / (2 * tv * .9));
   cam.position.set(0, 2.1 + (d - 8.2) * .1, d);
@@ -721,26 +757,85 @@ $('#cerrar').onclick = () => { $('#expandida').classList.add('nada'); $('#compac
   await sleep(250);
   $('#cargando').style.opacity = 0; setTimeout(() => $('#cargando').remove(), 700);
 
-  if (YO.estado === 'ok') {
-    $('#yo').textContent = YO.yo;
-    $('#ami').textContent = YO.ami; $('#fam').textContent = 'Familia ' + YO.fam;
-    document.querySelectorAll('.amiN').forEach(e => e.textContent = YO.ami);
-    if (localStorage.getItem('as26_visto_' + YO.id)) { $('#introSub').textContent = 'Ya abriste tu regalo. Puedes verlo otra vez cuando quieras.'; $('#empezar').textContent = 'Abrir otra vez'; }
-    estado = 'intro'; mostrar($('#intro'), true);
-    if (GL) encuadre();
-    $('#empezar').onclick = async () => {
-      audio(); musica(); permisoMovimiento();
-      mostrar($('#intro'), false);
-      if (!GL) { estado = 'listo'; abrir(); return; }
-      await sleep(350); estado = 'listo'; mostrar($('#pista'), true);
-    };
-  } else {
-    estado = 'sin';
-    if (YO.estado === 'mal') $('#sinSub').textContent = 'Este enlace no funciona. Pide tu enlace personal otra vez.';
-    mostrar($('#sin'), true);
-    if (GL) encuadre();
-  }
+  if (YO.estado === 'ok') entrar();
+  else if (YO.estado === 'mal' && YO.deEnlace) {
+    estado = 'sin'; $('#sinSub').textContent = 'Este enlace no funciona. Pide el enlace otra vez.';
+    mostrar($('#sin'), true); if (GL) encuadre();
+  } else { localStorage.removeItem('as26_k'); elegir(); }
 })();
+
+function entrar() {
+  $('#top').classList.remove('mini');
+  $('#yo').textContent = YO.yo;
+  $('#ami').textContent = YO.ami;
+  document.querySelectorAll('.amiN').forEach(e => e.textContent = YO.ami);
+  const cod = localStorage.getItem('as26_cod_' + YO.yo);
+  if (cod) { $('#micod b').textContent = cod; $('#micod').classList.remove('nada'); }
+  $('#cambiar').classList.toggle('nada', !!YO.deEnlace);
+  if (localStorage.getItem('as26_visto_' + YO.id)) { $('#introSub').textContent = 'Ya abriste tu regalo. Puedes verlo otra vez cuando quieras.'; $('#empezar').textContent = 'Abrir otra vez'; }
+  estado = 'intro'; mostrar($('#intro'), true);
+  if (GL) encuadre();
+  $('#empezar').onclick = async () => {
+    audio(); musica(); permisoMovimiento();
+    mostrar($('#intro'), false);
+    if (!GL) { estado = 'listo'; abrir(); return; }
+    await sleep(350); estado = 'listo'; mostrar($('#pista'), true);
+  };
+}
+$('#cambiar').onclick = () => { localStorage.removeItem('as26_k'); location.reload(); };
+
+// ---------- elegir nombre (un solo enlace para todos) ----------
+function dispositivo() {
+  let d = localStorage.getItem('as26_dev');
+  if (!d) { d = hex(crypto.getRandomValues(new Uint8Array(16))); localStorage.setItem('as26_dev', d); }
+  return d;
+}
+let elegido = null, bloqueados = [];
+async function elegir() {
+  estado = 'sin'; $('#top').classList.add('mini');
+  const cont = $('#nombres');
+  cont.innerHTML = NOMBRES.map(n => `<button class="nom" data-n="${esc(n)}">${esc(n)}</button>`).join('');
+  cont.querySelectorAll('.nom').forEach(b => b.onclick = () => confirmar(b.dataset.n));
+  mostrar($('#elegir'), true);
+  if (GL) encuadre();
+  try {
+    const r = await fetch(API + '/estado?d=' + dispositivo()).then(r => r.json());
+    bloqueados = r.bloqueados || [];
+    cont.querySelectorAll('.nom').forEach(b => b.classList.toggle('bloq', bloqueados.includes(b.dataset.n)));
+  } catch (e) {}
+}
+function confirmar(n) {
+  elegido = n; $('#aviso').textContent = '';
+  $('#cNombre').textContent = n;
+  const bloq = bloqueados.includes(n);
+  $('#cCodigo').value = ''; $('#cCodigo').classList.toggle('nada', !bloq);
+  if (bloq) $('#aviso').textContent = 'Este nombre ya se abri\u{F3} en otro celular. Si eres t\u{FA}, escribe tu c\u{F3}digo.';
+  $('#lista').classList.add('nada'); $('#confirma').classList.remove('nada');
+  if (GL) encuadre();
+}
+$('#cNo').onclick = () => { $('#confirma').classList.add('nada'); $('#lista').classList.remove('nada'); $('#aviso').textContent = ''; if (GL) encuadre(); };
+$('#cSi').onclick = async () => {
+  const btn = $('#cSi'); btn.disabled = true; $('#aviso').textContent = 'Abriendo...';
+  try {
+    const r = await fetch(API + '/reclamar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ n: elegido, d: dispositivo(), codigo: $('#cCodigo').value.trim() }) });
+    const j = await r.json();
+    if (!r.ok) {
+      $('#aviso').textContent = j.error === 'codigo' ? 'Ese c\u{F3}digo no es. Revisa y vuelve a intentar.' : 'Este nombre ya se abri\u{F3} en otro celular. Si eres t\u{FA}, escribe tu c\u{F3}digo.';
+      $('#cCodigo').classList.remove('nada'); if (!bloqueados.includes(elegido)) bloqueados.push(elegido);
+      btn.disabled = false; return;
+    }
+    localStorage.setItem('as26_k', j.k);
+    localStorage.setItem('as26_cod_' + elegido, j.codigo);
+    YO = await abrirLlave(j.k, false);
+    if (YO.estado !== 'ok') throw new Error('llave');
+    if (GL) crearTarjeta(YO.ami, YO.fam);
+    $('#aviso').textContent = '';
+    mostrar($('#elegir'), false);
+    await sleep(300);
+    entrar();
+  } catch (e) { $('#aviso').textContent = 'No se pudo abrir. Revisa tu conexi\u{F3}n e intenta otra vez.'; }
+  btn.disabled = false;
+};
 </script>
 </body>
 </html>
